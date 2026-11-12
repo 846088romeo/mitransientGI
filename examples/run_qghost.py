@@ -8,8 +8,6 @@ import sys
 import numpy as np
 from scipy.ndimage import gaussian_filter, label
 from pathlib import Path
-from tqdm import tqdm
-
 
 C = 299792458.0
 
@@ -184,54 +182,6 @@ def save_visualizations(output, histogram, film, spad_z, grid_size):
     fig.savefig(output / "histograms_grid.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
 
-
-def configure_temporal_windows(scene, spp, margin=0.1):
-    """Adapt event and correlation OPL windows to the loaded scene."""
-    import numpy as np
-    import mitsuba as mi
-
-    emitter = scene.emitters()[0]
-    integrator = scene.integrator()
-    film = scene.sensors()[0].film()
-    source = np.asarray(emitter.source, dtype=float).reshape(-1)
-    bbox = scene.bbox()
-    corners = np.asarray([
-        [x, y, z]
-        for x in (float(bbox.min.x), float(bbox.max.x))
-        for y in (float(bbox.min.y), float(bbox.max.y))
-        for z in (float(bbox.min.z), float(bbox.max.z))
-    ])
-    distances = np.linalg.norm(corners - source, axis=1)
-    d_min = float(distances.min())
-    d_max = float(distances.max())
-
-    spad_opl = abs(float(np.asarray(integrator.spad_z).item()))
-    cone = float(np.asarray(emitter.max_angle).item())
-    signal_min = spad_opl
-    signal_max = spad_opl / max(np.cos(cone), 1e-3)
-    delta_min = 2.0 * d_min - signal_max
-    delta_max = 2.0 * d_max - signal_min
-    span = max(delta_max - delta_min, float(film.bin_width_opl))
-    delta_min -= margin * span
-    delta_max += margin * span
-
-    film.start_opl = mi.Float(delta_min)
-    film.temporal_bins = mi.UInt64(
-        max(1, int(np.ceil((delta_max - delta_min) /
-                           float(film.bin_width_opl))))
-    )
-
-    emission_max = max(0, spp - 1) * C / float(
-        np.asarray(integrator.pair_rate_hz).item()
-    )
-    event_max = emission_max + max(signal_max, 2.0 * d_max)
-    film.event_start_opl = mi.Float(0.0)
-    film.event_bins = mi.UInt64(
-        max(1, int(np.ceil(event_max /
-                           float(film.event_bin_width_opl))) + 1)
-    )
-
-
 def main() -> int:
     args = parse_args()
     if args.spp <= 0:
@@ -250,23 +200,15 @@ def main() -> int:
     import numpy as np
 
     scene = mi.load_file(str(args.scene))
-    if not args.no_auto_window:
-        configure_temporal_windows(scene, args.spp)
+    integrator = scene.integrator()
+
+    if args.no_auto_window:
+        integrator.auto_temporal_window = mi.Bool(False)
     if args.debug:
         params = mi.traverse(scene.integrator())
         params["debug"] = mi.Bool(True)
-        params.update()
-
-    with tqdm(total=100, desc="Rendering QGI Batches", unit="%") as pbar:
-        last_pct = [0]
-        def update_progress(current, total):
-            pct = int((current / total) * 100)
-            diff = pct - last_pct[0]
-            if diff > 0:
-                pbar.update(diff)
-                last_pct[0] = pct
-
-        steady, transient = scene.integrator().render(scene, spp=args.spp, progress_callback=update_progress)
+    params.update()
+    steady, transient = integrator.render(scene, spp=args.spp)
 
     dr.eval(steady, transient)
     print("Rendering complete, saving outputs...")
@@ -300,6 +242,16 @@ def main() -> int:
     print(f"Variant: {mi.variant()}")
     print(f"Steady shape: {steady_array.shape}")
     print(f"Transient shape: {transient_array.shape}")
+    film = scene.sensors()[0].film()
+    temporal_start = float(np.asarray(film.start_opl).item())
+    temporal_width = float(np.asarray(film.bin_width_opl).item())
+    temporal_bins = int(np.asarray(film.temporal_bins).item())
+    print(
+        "Temporal window: "
+        f"[{temporal_start:.6f}, "
+        f"{temporal_start + temporal_bins * temporal_width:.6f}] m OPL "
+        f"({temporal_bins} bins, width={temporal_width:.6f} m)"
+    )
     print(f"Finite: {bool(np.all(np.isfinite(transient_array)))}")
     print(f"Positive samples: {bool(np.any(transient_array > 0))}")
     print(f"Total correlation: {float(transient_array.sum())}")

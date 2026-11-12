@@ -1,13 +1,13 @@
 <scene version="3.0.0">
 
-	<default name="spp" value="1000000"/>
-    <!-- The source is behind the T along -z. The signal arm goes to z=-4. -->
+	<default name="spp" value="100000"/>
+    <!-- The source is behind the T along -z. The signal arm goes to +z. -->
     <integrator type="qghost">
         <float name="spad_z" value="-1.0"/>
         <float name="spad_half_width" value="0.5"/>
         <float name="spad_half_height" value="0.5"/>
         <float name="bucket_radius" value="3.0"/>
-        <float name="pair_rate_hz" value="1e10"/>
+        <float name="pair_rate_hz" value="1e8"/>
         <float name="event_weight" value="1.0"/>
 
         <!-- Noise parameters -->
@@ -17,15 +17,18 @@
         <float name="pde" value="0.5"/> <!-- 50% de eficiencia cuántica -->
 
 		<!-- Participating medium parameters -->
-        <float name="sigma_s" value="0.1"/>  <!-- Scattering coefficient (m^-1) -->
-        <float name="sigma_a" value="0.1"/> <!-- Absorption coefficient (m^-1) -->
-        <float name="g_hg" value="-0.9"/>     <!-- Henyey-Greenstein asymmetry parameter -->
+        <!-- Scattering coefficient (m^-1) -->
+        <!-- <float name="sigma_s" value="0.1"/>   -->
+        <!-- Absorption coefficient (m^-1) -->
+        <!-- <float name="sigma_a" value="0.1"/> -->
+        <!-- <float name="g_hg" value="-0.9"/>      -->
+        <!-- Henyey-Greenstein asymmetry parameter -->
     </integrator>
 
     <sensor type="perspective">
         <float name="fov" value="40"/>
         <transform name="to_world">
-            <lookat origin="0, 5, -3" target="0, 5, -1" up="0, 1, 0"/>
+            <lookat origin="0, 5, 0" target="0, 5, -1" up="0, 1, 0"/>
         </transform>
         <sampler type="independent">
             <integer name="sample_count" value="256"/>
@@ -34,15 +37,10 @@
             <integer name="width" value="128"/>
             <integer name="height" value="128"/>
 
-            <!-- run_qghost.py adapts this absolute event window to the scene. -->
-            <integer name="event_bins" value="1024"/>
-            <float name="event_start_opl" value="0.0"/>
-            <float name="event_bin_width_opl" value="0.02"/>
-
             <!-- Cross-correlation axis in OPL metres; auto-adjusted by run_qghost.py. -->
             <integer name="temporal_bins" value="512"/>
             <float name="start_opl" value="0.0"/>
-            <float name="bin_width_opl" value="0.02"/>
+            <float name="bin_width_opl" value="0.01"/>
         </film>
     </sensor>
 
@@ -73,13 +71,13 @@
     </bsdf>
 
     <shape type="ply">
-        <string name="filename" value="meshes/downT.ply"/>
+        <string name="filename" value="meshes/downT_big.ply"/>
         <boolean name="face_normals" value="true"/>
         <ref id="mat-Material" name="bsdf"/>
     </shape>
 
     <shape type="ply">
-        <string name="filename" value="meshes/upT.ply"/>
+        <string name="filename" value="meshes/upT_big.ply"/>
         <boolean name="face_normals" value="true"/>
         <ref id="mat-Material.001" name="bsdf"/>
     </shape>

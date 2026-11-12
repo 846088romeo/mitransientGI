@@ -82,7 +82,7 @@ class SPDCPairEmitter(mi.Emitter):
         return mi.Spectrum(0.0)
 
     def sample_ray(self, time, sample1, sample2, sample3, active):
-        _, idler_ray, weight = self.sample_pair(sample2, active)
+        _, idler_ray, weight = self.sample_pair(sample2, active=active)
         return idler_ray, mi.Spectrum(weight)
 
     def sample_direction(self, ref, sample, active):

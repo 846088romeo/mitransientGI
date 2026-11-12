@@ -28,11 +28,6 @@
             <integer name="width" value="128"/>
             <integer name="height" value="128"/>
 
-            <!-- run_qghost.py adapts this absolute event window to the scene. -->
-            <integer name="event_bins" value="1024"/>
-            <float name="event_start_opl" value="0.0"/>
-            <float name="event_bin_width_opl" value="0.01"/>
-
             <!-- Cross-correlation axis in OPL metres; auto-adjusted by run_qghost.py. -->
             <integer name="temporal_bins" value="512"/>
             <float name="start_opl" value="0.0"/>

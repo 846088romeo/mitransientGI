@@ -19,11 +19,6 @@ class GhostTransientFilm(mi.Film):
         self.temporal_bins = props.get("temporal_bins", mi.UInt32(256))
         self.start_opl = props.get("start_opl", mi.Float(0.0))
         self.bin_width_opl = props.get("bin_width_opl", mi.Float(0.003))
-        self.event_bins = props.get("event_bins", mi.UInt32(self.temporal_bins))
-        self.event_start_opl = props.get("event_start_opl", mi.Float(0.0))
-        self.event_bin_width_opl = props.get(
-            "event_bin_width_opl", mi.Float(self.bin_width_opl)
-        )
 
         if self.sample_border():
             mi.Log(mi.LogLevel.Error,
@@ -92,9 +87,6 @@ class GhostTransientFilm(mi.Film):
             self.debug_bucket_storage.array = dr.zeros(
                 mi.Float, self.debug_bucket_storage.array.shape
             )
-
-    def _event_index(self, opl: mi.Float):
-        return dr.floor((opl - self.event_start_opl) / self.event_bin_width_opl)
 
     def append_events(self, pixel: mi.Point2f, emission_opl:mi.Float,
                       signal_opl: mi.Float, bucket_opl: mi.Float,
@@ -279,10 +271,7 @@ class GhostTransientFilm(mi.Film):
             "GhostTransientFilm[\n"
             f"  temporal_bins = {self.temporal_bins},\n"
             f"  start_opl = {self.start_opl},\n"
-            f"  bin_width_opl = {self.bin_width_opl},\n"
-            f"  event_bins = {self.event_bins},\n"
-            f"  event_start_opl = {self.event_start_opl},\n"
-            f"  event_bin_width_opl = {self.event_bin_width_opl}\n"
+            f"  bin_width_opl = {self.bin_width_opl}\n"
             "]"
         )
 
@@ -293,12 +282,6 @@ class GhostTransientFilm(mi.Film):
         callback.put("start_opl", self.start_opl,
                      mi.ParamFlags.NonDifferentiable)
         callback.put("bin_width_opl", self.bin_width_opl,
-                     mi.ParamFlags.NonDifferentiable)
-        callback.put("event_bins", self.event_bins,
-                     mi.ParamFlags.NonDifferentiable)
-        callback.put("event_start_opl", self.event_start_opl,
-                     mi.ParamFlags.NonDifferentiable)
-        callback.put("event_bin_width_opl", self.event_bin_width_opl,
                      mi.ParamFlags.NonDifferentiable)
 
 
