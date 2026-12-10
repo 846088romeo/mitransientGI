@@ -1,5 +1,6 @@
 import os
 
+import numpy as np
 import pytest
 
 
@@ -45,11 +46,6 @@ def test_qghost_plugin_renders_one_bounce_histogram():
                 "type": "ghost_film",
                 "width": 8,
                 "height": 8,
-                "event_bins": 512,
-                "event_start_opl": 0.0,
-                "event_bin_width_opl": 0.01,
-                "temporal_bins": 512,
-                "start_opl": -1.0,
                 "bin_width_opl": 0.01,
             },
         },
@@ -66,6 +62,9 @@ def test_qghost_plugin_renders_one_bounce_histogram():
     steady, transient = scene.integrator().render(scene, spp=4)
     dr.eval(steady, transient)
 
-    assert transient.shape == (8, 8, 512, 1)
+    temporal_bins = int(
+        np.asarray(scene.sensors()[0].film().temporal_bins).item()
+    )
+    assert transient.shape == (8, 8, temporal_bins, 1)
     assert bool(dr.all(dr.isfinite(transient)))
     assert bool(dr.any(transient > 0.0))
