@@ -23,12 +23,14 @@
         <float name="pde" value="0.5"/> <!-- 50% de eficiencia cuántica -->
 
 		<!-- Participating medium parameters -->
-		<!-- <float name="sigma_s" value="0.1425"/>   -->
 		<!-- scale * albedo = 0.15 * 0.95 -->
-		<!-- <float name="sigma_a" value="0.0075"/>   -->
 		<!-- scale * (1 - albedo) = 0.15 * 0.05 -->
-		<!-- <float name="g_hg" value="0.7"/>         -->
 		<!-- Same HG parameter as the sensor medium -->
+
+		<!-- <float name="sigma_s" value="0.1425"/>   -->
+		<!-- <float name="sigma_a" value="0.0075"/>   -->
+		<!-- <float name="g_hg" value="0.7"/>         -->
+		
     </integrator>
 	
 	<sensor type="perspective">
@@ -46,7 +48,7 @@
             <!-- Cross-correlation axis in OPL metres; auto-adjusted by run_qghost.py. -->
             <integer name="temporal_bins" value="512"/>
             <float name="start_opl" value="0.0"/>
-            <float name="bin_width_opl" value="0.02"/>
+            <float name="bin_width_opl" value="0.1"/>
         </film>
     </sensor>
 
@@ -118,7 +120,7 @@
 		<boolean name="face_normals" value="true"/>
 		<ref id="default-bsdf" name="bsdf"/>
 	</shape>
-	<!-- <shape type="ply" id="elm__10" name="elm__10">
+	<shape type="ply" id="elm__10" name="elm__10">
 		<string name="filename" value="meshes/wall_back.ply"/>
 		<boolean name="face_normals" value="true"/>
 		<ref id="default-bsdf" name="bsdf"/>
@@ -142,7 +144,7 @@
 		<string name="filename" value="meshes/wall_ceil.ply"/>
 		<boolean name="face_normals" value="true"/>
 		<ref id="default-bsdf" name="bsdf"/>
-	</shape> -->
+	</shape>
 	<shape type="ply" id="elm__16" name="elm__16">
 		<string name="filename" value="meshes/Sphere_001.ply"/>
 		<boolean name="face_normals" value="true"/>

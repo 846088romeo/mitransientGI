@@ -12,6 +12,12 @@
 * `diff-transient`: Differentiable transient rendering. We show examples for gradient-based optimization with a transient signal (backward-mode autodiff) and forward inverse rendering (forward-mode autodiff) in the time domain.
 * `angulararea-emitter`: Examples for our `angulararea` plugin, which acts as an area light that emits within a restricted angular range.
 * `ghost-imaging`: Examples for ghost imaging simulations. We show how to simulate a ghost imaging setup, and how to reconstruct the non-visible object from the entangled photons.
+* `run_qghost_optical_demo.py`: Small Python-configured demonstration of the separate `qghost_optical` component pipeline. Its geometry and spectral bandwidths are placeholders, not calibrated experimental values. Run it from the repository root with `python examples/run_qghost_optical_demo.py --pairs 128`; use `--no-lenses` for the lens-free baseline.
+
+The optical demo is not the ideal QGI Mitsuba plugin and does not load an XML
+setup. It constructs the components in Python, writes a weighted coincidence
+histogram to `output/qghost_optical_demo.npz`, and currently approximates the
+target as an opaque mask with a rectangular transmitting opening.
 
 ## Documentation: Non-Line-of-Sight rendering
 
